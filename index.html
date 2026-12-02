@@ -218,18 +218,11 @@
       <h1 class="text-3xl font-bold text-slate-900 tracking-tight">맞춤형 주택담보대출 추천기</h1>
       <p class="text-slate-500">내 소득과 자녀 조건에 맞는 최적의 정부 정책 대출을 1분 만에 확인하세요.</p>
       
-      <!-- 상태 알림창 및 기준일 뱃지 영역 -->
-      <div class="mt-4 flex flex-col items-center space-y-2">
-        <div class="inline-flex flex-wrap justify-center items-center gap-2">
-          <span id="dateBadge" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
-            ✓ 정책 반영 기준일: 2026년 11월 12일
-          </span>
-          <!-- 연동 상태 뱃지는 JS에서 주입 -->
-          <span id="statusBadgeContainer"></span>
-        </div>
-        
-        <!-- 에러 메시지 -->
-        <div id="errorMsgContainer" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg"></div>
+      <!-- 기준일 뱃지 영역 -->
+      <div class="mt-4 flex flex-col items-center">
+        <span id="dateBadge" class="text-xs font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+          ✓ 정책 반영 기준일: 2026년 11월 12일
+        </span>
       </div>
     </div>
 
@@ -534,7 +527,7 @@
   </div>
 
   <script>
-    // 🌐 구글 시트 CSV 웹에 게시 주소 (/pubhtml -> /pub?output=csv 변환 완료)
+    // 🌐 구글 시트 CSV 웹에 게시 주소
     const GOOGLE_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTgrDKULIYamnlGpBSty1UiVOB5kzQgdvtZweAjuAK6KROXVsnzmu_TBe7Rw5oix0Me_9_Xke63ojj8/pub?output=csv';
 
     let policyConfig = {
@@ -600,13 +593,9 @@
 
     // 구글 시트 데이터 로드
     async function fetchPolicyData() {
-      const statusBadgeContainer = document.getElementById('statusBadgeContainer');
-      const errorMsgContainer = document.getElementById('errorMsgContainer');
-
       if (!GOOGLE_SHEET_CSV_URL) return;
       
       try {
-        // 브라우저 캐싱(과거 데이터 기억)을 강제로 방지하는 난수 추가
         const cacheBuster = (GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?') + 't=' + new Date().getTime();
         const response = await fetch(GOOGLE_SHEET_CSV_URL + cacheBuster);
         if (!response.ok) throw new Error('네트워크 응답이 정상이 아닙니다.');
@@ -653,16 +642,9 @@
 
         if (updateCount > 0) {
           document.getElementById('dateBadge').innerText = `✓ 정책 반영 기준일: ${lastUpdateDate}`;
-          statusBadgeContainer.innerHTML = `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">● 시트 연동 완료</span>`;
-          errorMsgContainer.classList.add('hidden');
-        } else {
-          statusBadgeContainer.innerHTML = `<span class="text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">● 기본값 적용 중</span>`;
         }
       } catch (error) {
         console.error('구글 시트 연동 오류:', error);
-        statusBadgeContainer.innerHTML = `<span class="text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200">● 기본값 적용 중</span>`;
-        errorMsgContainer.innerText = `시트 연동 안내: ${error.message} (기본 정책 데이터로 계산됩니다)`;
-        errorMsgContainer.classList.remove('hidden');
       }
     }
 
